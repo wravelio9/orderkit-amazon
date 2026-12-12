@@ -1,11 +1,52 @@
-import { parseCsv } from './csv.js';
+import { parseCsv } from './csv';
 
 // Empat tabel hasil normalisasi 3NF. File CSV ada di public/data/.
-export const TABLES = ['MsOrder', 'MsCustomer', 'MsProduct', 'MsCity'];
+export const TABLES = ['MsOrder', 'MsCustomer', 'MsProduct', 'MsCity'] as const;
 
-const round2 = (n) => Math.round(n * 100) / 100;
+type Row = Record<string, string>;
 
-async function fetchTable(name) {
+export interface Customer { CustomerID: string; CustomerName: string }
+export interface Product { ProductID: string; ProductName: string }
+export interface City { City: string; State: string }
+
+export interface Order {
+  CustomerID: string;
+  ProductID: string;
+  OrderDate: string;
+  Category: string;
+  Brand: string;
+  PaymentMethod: string;
+  OrderStatus: string;
+  City: string;
+  Country: string;
+  SellerID: string;
+  key: string;
+  Quantity: number;
+  UnitPrice: number;
+  Discount: number;
+  Tax: number;
+  ShippingCost: number;
+  TotalAmount: number;
+  CustomerName: string;
+  ProductName: string;
+  State: string;
+  year: number;
+  quarter: number;
+}
+
+export interface Data {
+  orders: Order[];
+  customers: Customer[];
+  products: Product[];
+  cities: City[];
+  orphans: { customer: number; product: number; city: number };
+}
+
+export interface Group { label: string; sub?: string; short?: string | null; value: number; count: number }
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+async function fetchTable(name: string): Promise<Row[]> {
   const res = await fetch(`./data/${name}.csv`);
   if (!res.ok) throw new Error(`Gagal memuat ${name}.csv (HTTP ${res.status})`);
   return parseCsv(await res.text());
@@ -14,8 +55,12 @@ async function fetchTable(name) {
 // Memuat keempat tabel, lalu melakukan JOIN di sisi browser:
 // MsOrder ⋈ MsCustomer (CustomerID) ⋈ MsProduct (ProductID) ⋈ MsCity (City).
 // TotalAmount tidak disimpan di 3NF, jadi dihitung ulang di sini.
-export async function loadData() {
-  const [orderRows, customers, products, cities] = await Promise.all(TABLES.map(fetchTable));
+export async function loadData(): Promise<Data> {
+  const [orderRows, customerRows, productRows, cityRows] = await Promise.all(TABLES.map(fetchTable));
+  // shortcut: CSV columns are trusted to match the interfaces, no runtime validation.
+  const customers = customerRows as unknown as Customer[];
+  const products = productRows as unknown as Product[];
+  const cities = cityRows as unknown as City[];
 
   const customerById = new Map(customers.map((c) => [c.CustomerID, c]));
   const productById = new Map(products.map((p) => [p.ProductID, p]));
@@ -23,7 +68,7 @@ export async function loadData() {
 
   const orphans = { customer: 0, product: 0, city: 0 };
 
-  const orders = orderRows.map((r) => {
+  const orders: Order[] = orderRows.map((r) => {
     const quantity = Number(r.Quantity);
     const unitPrice = Number(r.UnitPrice);
     const discount = Number(r.Discount);
@@ -40,7 +85,7 @@ export async function loadData() {
     if (!city) orphans.city++;
 
     return {
-      ...r,
+      ...(r as unknown as Order),
       key: `${r.CustomerID}|${r.ProductID}|${r.OrderDate}`,
       Quantity: quantity,
       UnitPrice: unitPrice,
@@ -63,8 +108,12 @@ export async function loadData() {
 
 // ---------- helper agregasi ----------
 
-export function groupSum(rows, keyFn, valueFn = (r) => r.TotalAmount) {
-  const map = new Map();
+export function groupSum<T>(
+  rows: T[],
+  keyFn: (r: T) => string,
+  valueFn: (r: T) => number = (r) => (r as Order).TotalAmount,
+): Group[] {
+  const map = new Map<string, Group>();
   for (const r of rows) {
     const k = keyFn(r);
     const cur = map.get(k) ?? { label: k, value: 0, count: 0 };
@@ -75,26 +124,28 @@ export function groupSum(rows, keyFn, valueFn = (r) => r.TotalAmount) {
   return [...map.values()].map((d) => ({ ...d, value: round2(d.value) }));
 }
 
-export const fmtMoney = (n) =>
+export const fmtMoney = (n: number) =>
   '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export const fmtMoneyShort = (n) => {
+export const fmtMoneyShort = (n: number) => {
   if (n >= 1e6) return '$' + (n / 1e6).toFixed(1) + 'M';
   if (n >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'K';
   return '$' + n.toFixed(0);
 };
 
-export const fmtInt = (n) => n.toLocaleString('en-US');
+export const fmtInt = (n: number) => n.toLocaleString('en-US');
 
-export const fmtPct = (n) => (n * 100).toFixed(1) + '%';
+export const fmtPct = (n: number) => (n * 100).toFixed(1) + '%';
 
-export const fmtDate = (iso) => {
+export const fmtDate = (iso: string) => {
   const [y, m, d] = iso.split('-');
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   return `${Number(d)} ${months[Number(m) - 1]} ${y}`;
 };
 
-export const STATUS_TONE = {
+export type Tone = 'good' | 'info' | 'warn' | 'bad';
+
+export const STATUS_TONE: Record<string, Tone> = {
   Delivered: 'good',
   Shipped: 'info',
   Pending: 'warn',

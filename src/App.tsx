@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
-import Sidebar from './components/Sidebar.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import Orders from './pages/Orders.jsx';
-import { Customers, Products, Cities } from './pages/Masters.jsx';
-import Schema from './pages/Schema.jsx';
-import { loadData } from './lib/data.js';
+import Sidebar from './components/Sidebar';
+import Dashboard from './pages/Dashboard';
+import Orders from './pages/Orders';
+import { Customers, Products, Cities } from './pages/Masters';
+import Schema from './pages/Schema';
+import { loadData, type Data } from './lib/data';
 
-const PAGES = {
+export type PageId = 'dashboard' | 'orders' | 'customers' | 'products' | 'cities' | 'schema';
+export interface PageProps { data: Data; onNavigate: (id: PageId) => void }
+
+const PAGES: Record<PageId, (p: PageProps) => React.JSX.Element> = {
   dashboard: Dashboard,
   orders: Orders,
   customers: Customers,
@@ -16,15 +19,15 @@ const PAGES = {
 };
 
 // Navigasi sederhana lewat hash (#orders, #schema, …) tanpa library router.
-const pageFromHash = () => {
+const pageFromHash = (): PageId => {
   const h = window.location.hash.replace('#', '');
-  return PAGES[h] ? h : 'dashboard';
+  return h in PAGES ? (h as PageId) : 'dashboard';
 };
 
 export default function App() {
   const [page, setPage] = useState(pageFromHash);
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
+  const [data, setData] = useState<Data | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -37,7 +40,7 @@ export default function App() {
       .finally(() => setLoading(false));
   }, []);
 
-  useEffect(refresh, [refresh]);
+  useEffect(() => refresh(), [refresh]);
 
   useEffect(() => {
     const onHash = () => setPage(pageFromHash());
@@ -45,7 +48,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  const navigate = (id) => {
+  const navigate = (id: PageId) => {
     window.location.hash = id;
     setPage(id);
     window.scrollTo(0, 0);
@@ -98,7 +101,7 @@ export default function App() {
   );
 }
 
-function labelOf(page) {
+function labelOf(page: PageId) {
   return {
     dashboard: 'Dashboard',
     orders: 'Order',

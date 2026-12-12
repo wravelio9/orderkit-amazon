@@ -1,35 +1,36 @@
 import { useMemo } from 'react';
-import DataTable from '../components/DataTable.jsx';
-import { PageHead } from './Orders.jsx';
-import { groupSum, fmtMoney } from '../lib/data.js';
+import DataTable, { type Column } from '../components/DataTable';
+import { PageHead } from './Orders';
+import type { PageProps } from '../App';
+import { groupSum, fmtMoney, type Group, type Order } from '../lib/data';
 
 // Statistik per baris tabel master, dihitung dari MsOrder.
-function useOrderStats(orders, keyFn) {
+function useOrderStats(orders: Order[], keyFn: (o: Order) => string) {
   return useMemo(() => new Map(groupSum(orders, keyFn).map((d) => [d.label, d])), [orders, keyFn]);
 }
 
-const byCustomer = (o) => o.CustomerID;
-const byProduct = (o) => o.ProductID;
-const byCity = (o) => o.City;
+const byCustomer = (o: Order) => o.CustomerID;
+const byProduct = (o: Order) => o.ProductID;
+const byCity = (o: Order) => o.City;
 
-const statCols = (stats, id) => [
+const statCols = <T extends object>(stats: Map<string, Group>, id: keyof T): Column<T>[] => [
   {
     key: 'orders',
     label: 'Jumlah order',
     align: 'right',
-    sortValue: (r) => stats.get(r[id])?.count ?? 0,
-    render: (r) => stats.get(r[id])?.count ?? 0,
+    sortValue: (r) => stats.get(String(r[id]))?.count ?? 0,
+    render: (r) => stats.get(String(r[id]))?.count ?? 0,
   },
   {
     key: 'revenue',
     label: 'Total belanja',
     align: 'right',
-    sortValue: (r) => stats.get(r[id])?.value ?? 0,
-    render: (r) => fmtMoney(stats.get(r[id])?.value ?? 0),
+    sortValue: (r) => stats.get(String(r[id]))?.value ?? 0,
+    render: (r) => fmtMoney(stats.get(String(r[id]))?.value ?? 0),
   },
 ];
 
-export function Customers({ data }) {
+export function Customers({ data }: PageProps) {
   const stats = useOrderStats(data.orders, byCustomer);
   return (
     <>
@@ -60,10 +61,10 @@ export function Customers({ data }) {
   );
 }
 
-export function Products({ data }) {
+export function Products({ data }: PageProps) {
   const stats = useOrderStats(data.orders, byProduct);
   const units = useMemo(() => {
-    const m = new Map();
+    const m = new Map<string, number>();
     for (const o of data.orders) m.set(o.ProductID, (m.get(o.ProductID) ?? 0) + o.Quantity);
     return m;
   }, [data.orders]);
@@ -103,7 +104,7 @@ export function Products({ data }) {
   );
 }
 
-export function Cities({ data }) {
+export function Cities({ data }: PageProps) {
   const stats = useOrderStats(data.orders, byCity);
   return (
     <>

@@ -1,4 +1,6 @@
-const NAV = [
+import type { PageId } from '../App';
+
+const NAV: { id: PageId; label: string; icon: string; table?: string }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: '▦' },
   { id: 'orders', label: 'Order', icon: '⇄', table: 'MsOrder' },
   { id: 'customers', label: 'Customer', icon: '◉', table: 'MsCustomer' },
@@ -7,7 +9,14 @@ const NAV = [
   { id: 'schema', label: 'Skema 3NF', icon: '⧉' },
 ];
 
-export default function Sidebar({ page, onNavigate, open, onClose }) {
+interface Props {
+  page: PageId;
+  onNavigate: (id: PageId) => void;
+  open: boolean;
+  onClose: () => void;
+}
+
+export default function Sidebar({ page, onNavigate, open, onClose }: Props) {
   return (
     <aside className={`sidebar ${open ? 'is-open' : ''}`}>
       <div className="brand">

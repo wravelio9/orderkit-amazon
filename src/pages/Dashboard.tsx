@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
-import ColumnChart from '../components/ColumnChart.jsx';
-import BarList from '../components/BarList.jsx';
-import StatusPill from '../components/StatusPill.jsx';
-import { groupSum, fmtMoney, fmtMoneyShort, fmtInt, fmtPct, fmtDate } from '../lib/data.js';
+import ColumnChart from '../components/ColumnChart';
+import BarList from '../components/BarList';
+import StatusPill from '../components/StatusPill';
+import type { PageProps } from '../App';
+import { type Group, groupSum, fmtMoney, fmtMoneyShort, fmtInt, fmtPct, fmtDate } from '../lib/data';
 
-export default function Dashboard({ data, onNavigate }) {
+export default function Dashboard({ data, onNavigate }: PageProps) {
   const { orders } = data;
   const years = useMemo(() => [...new Set(orders.map((o) => o.year))].sort(), [orders]);
-  const [year, setYear] = useState('all');
+  const [year, setYear] = useState<number | 'all'>('all');
 
   const rows = useMemo(
     () => (year === 'all' ? orders : orders.filter((o) => o.year === year)),
@@ -45,7 +46,7 @@ export default function Dashboard({ data, onNavigate }) {
     );
   }, [rows, years, year]);
 
-  const sortDesc = (arr) => arr.sort((a, b) => b.value - a.value);
+  const sortDesc = (arr: Group[]) => arr.sort((a, b) => b.value - a.value);
   const byCategory = useMemo(() => sortDesc(groupSum(rows, (o) => o.Category)), [rows]);
   const byPayment = useMemo(() => sortDesc(groupSum(rows, (o) => o.PaymentMethod)), [rows]);
   const byStatus = useMemo(
@@ -90,7 +91,7 @@ export default function Dashboard({ data, onNavigate }) {
 
       <div className="filters" role="group" aria-label="Filter tahun">
         <span className="filter-label">Tahun</span>
-        {['all', ...years].map((y) => (
+        {['all' as const, ...years].map((y) => (
           <button
             key={y}
             type="button"

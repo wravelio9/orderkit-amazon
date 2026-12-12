@@ -1,8 +1,29 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+
+export interface Column<T> {
+  key: string;
+  label: string;
+  render?: (r: T) => ReactNode;
+  sortValue?: (r: T) => string | number;
+  align?: 'right';
+}
+
+type Sort = { key: string; dir: 'asc' | 'desc' };
+
+interface Props<T> {
+  columns: Column<T>[];
+  rows: T[];
+  rowKey: (r: T) => string;
+  searchKeys?: (keyof T & string)[];
+  placeholder?: string;
+  pageSize?: number;
+  toolbar?: ReactNode;
+  initialSort?: Sort | null;
+}
 
 // Tabel generik: pencarian, sortir per kolom, dan paginasi.
 // columns: [{ key, label, render?, sortValue?, align? }]
-export default function DataTable({
+export default function DataTable<T extends object>({
   columns,
   rows,
   rowKey,
@@ -11,9 +32,9 @@ export default function DataTable({
   pageSize = 15,
   toolbar = null,
   initialSort = null,
-}) {
+}: Props<T>) {
   const [query, setQuery] = useState('');
-  const [sort, setSort] = useState(initialSort);
+  const [sort, setSort] = useState<Sort | null>(initialSort);
   const [page, setPage] = useState(0);
 
   const filtered = useMemo(() => {
@@ -23,11 +44,11 @@ export default function DataTable({
       : rows;
     if (sort) {
       const col = columns.find((c) => c.key === sort.key);
-      const val = col?.sortValue ?? ((r) => r[sort.key]);
+      const val = col?.sortValue ?? ((r: T) => (r as Record<string, unknown>)[sort.key]);
       out = [...out].sort((a, b) => {
         const va = val(a);
         const vb = val(b);
-        const cmp = typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb));
+        const cmp = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb));
         return sort.dir === 'asc' ? cmp : -cmp;
       });
     }
@@ -38,7 +59,7 @@ export default function DataTable({
   const current = Math.min(page, pages - 1);
   const slice = filtered.slice(current * pageSize, current * pageSize + pageSize);
 
-  const toggleSort = (key) => {
+  const toggleSort = (key: string) => {
     setPage(0);
     setSort((s) =>
       s?.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' },
@@ -85,7 +106,7 @@ export default function DataTable({
               <tr key={rowKey(r)}>
                 {columns.map((c) => (
                   <td key={c.key} className={c.align === 'right' ? 'num' : ''}>
-                    {c.render ? c.render(r) : r[c.key]}
+                    {c.render ? c.render(r) : String((r as Record<string, unknown>)[c.key] ?? '')}
                   </td>
                 ))}
               </tr>

@@ -1,10 +1,18 @@
 import { useState } from 'react';
+import type { Group } from '../lib/data';
 
 // Daftar batang horizontal dengan label langsung (nilai tertulis di setiap baris),
 // plus tooltip saat hover/fokus untuk detail tambahan.
 // data: [{ label, sub?, value, count }]
-export default function BarList({ data, format, total, unit = 'order' }) {
-  const [hover, setHover] = useState(null);
+interface Props {
+  data: Group[];
+  format: (v: number) => string;
+  total?: number;
+  unit?: string;
+}
+
+export default function BarList({ data, format, total, unit = 'order' }: Props) {
+  const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(...data.map((d) => d.value), 1);
 
   return (

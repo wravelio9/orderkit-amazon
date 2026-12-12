@@ -1,4 +1,5 @@
-import { PageHead } from './Orders.jsx';
+import type { PageProps } from '../App';
+import { PageHead } from './Orders';
 
 const SCHEMA = [
   {
@@ -27,8 +28,8 @@ const SCHEMA = [
   { name: 'MsCity', tone: 'violet', cols: [['PK', 'City', 'VARCHAR(50)'], ['', 'State', 'CHAR(2)']] },
 ];
 
-export default function Schema({ data }) {
-  const counts = {
+export default function Schema({ data }: PageProps) {
+  const counts: Record<string, number> = {
     MsOrder: data.orders.length,
     MsCustomer: data.customers.length,
     MsProduct: data.products.length,
@@ -114,7 +115,7 @@ export default function Schema({ data }) {
   );
 }
 
-function Check({ ok, label }) {
+function Check({ ok, label }: { ok: boolean; label: string }) {
   return (
     <li>
       <span className={`pill ${ok ? 'pill-good' : 'pill-bad'}`}>

@@ -1,18 +1,19 @@
 import { useMemo, useState } from 'react';
-import DataTable from '../components/DataTable.jsx';
-import StatusPill from '../components/StatusPill.jsx';
-import { fmtMoney, fmtDate } from '../lib/data.js';
+import DataTable, { type Column } from '../components/DataTable';
+import StatusPill from '../components/StatusPill';
+import type { PageProps } from '../App';
+import { fmtMoney, fmtDate, type Order } from '../lib/data';
 
 const STATUSES = ['Semua', 'Delivered', 'Shipped', 'Pending', 'Returned', 'Cancelled'];
 
-export default function Orders({ data }) {
+export default function Orders({ data }: PageProps) {
   const [status, setStatus] = useState('Semua');
   const rows = useMemo(
     () => (status === 'Semua' ? data.orders : data.orders.filter((o) => o.OrderStatus === status)),
     [data.orders, status],
   );
 
-  const columns = [
+  const columns: Column<Order>[] = [
     {
       key: 'CustomerID',
       label: 'Customer',
@@ -109,7 +110,7 @@ export default function Orders({ data }) {
   );
 }
 
-export function PageHead({ title, table, desc }) {
+export function PageHead({ title, table, desc }: { title: string; table: string; desc: string }) {
   return (
     <header className="page-head">
       <div>

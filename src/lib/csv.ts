@@ -1,7 +1,7 @@
 // Parser CSV kecil (mendukung tanda kutip ganda dan koma di dalam kutip).
-export function parseCsv(text) {
-  const rows = [];
-  let row = [];
+export function parseCsv(text: string): Record<string, string>[] {
+  const rows: string[][] = [];
+  let row: string[] = [];
   let field = '';
   let inQuotes = false;
 

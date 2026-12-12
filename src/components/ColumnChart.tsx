@@ -1,11 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Group } from '../lib/data';
 
 // Grafik batang vertikal (satu seri) dalam SVG murni, tanpa library chart.
 // data: [{ label, short, value, count }]
-export default function ColumnChart({ data, format, formatAxis, height = 230, ariaLabel }) {
-  const [hover, setHover] = useState(null);
+interface Props {
+  data: Group[];
+  format: (v: number) => string;
+  formatAxis: (v: number) => string;
+  height?: number;
+  ariaLabel: string;
+}
+
+export default function ColumnChart({ data, format, formatAxis, height = 230, ariaLabel }: Props) {
+  const [hover, setHover] = useState<number | null>(null);
   // Ukur lebar asli kontainer supaya teks sumbu tidak ikut membesar saat SVG diregangkan.
-  const ref = useRef(null);
+  const ref = useRef<HTMLDivElement>(null);
   const [W, setW] = useState(640);
   useEffect(() => {
     const el = ref.current;
@@ -27,7 +36,7 @@ export default function ColumnChart({ data, format, formatAxis, height = 230, ar
 
   const band = innerW / data.length;
   const barW = Math.min(24, band * 0.62);
-  const y = (v) => pad.top + innerH - (v / top) * innerH;
+  const y = (v: number) => pad.top + innerH - (v / top) * innerH;
   // Label sumbu X: tampilkan semua jika sedikit, jika banyak hanya label yang punya `short`.
   const dense = data.length > 8;
 
@@ -94,12 +103,12 @@ export default function ColumnChart({ data, format, formatAxis, height = 230, ar
   );
 }
 
-function roundedTop(x, y, w, h, r) {
+function roundedTop(x: number, y: number, w: number, h: number, r: number) {
   if (h <= 0) return '';
   return `M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h} Z`;
 }
 
-function niceStep(raw) {
+function niceStep(raw: number) {
   const pow = 10 ** Math.floor(Math.log10(raw));
   const n = raw / pow;
   const nice = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;

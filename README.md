@@ -29,7 +29,7 @@ MsProduct.csv     48 baris  PK ProductID
 MsCity.csv        20 baris  PK City
 ```
 
-`src/lib/data.js` memuat keempat file, lalu menggabungkannya di browser:
+`src/lib/data.ts` memuat keempat file, lalu menggabungkannya di browser:
 
 ```
 MsOrder ⋈ MsCustomer (CustomerID) ⋈ MsProduct (ProductID) ⋈ MsCity (City)
@@ -69,7 +69,7 @@ npm run preview  # cek hasil build
 3. Workflow `.github/workflows/deploy.yml` akan build dan deploy otomatis setiap ada push ke `main`.
 4. Situs tersedia di `https://USERNAME.github.io/NAMA-REPO/`.
 
-`vite.config.js` memakai `base: './'`, jadi tidak perlu mengubah path apa pun.
+`vite.config.ts` memakai `base: './'`, jadi tidak perlu mengubah path apa pun.
 
 ## Struktur folder
 
@@ -78,11 +78,11 @@ public/
   data/                 4 file CSV 3NF
   ERD_3NF_Amazon.png    gambar ERD
 src/
-  main.jsx              entry point
-  App.jsx               layout, navigasi (hash), pemuatan data
+  main.tsx              entry point
+  App.tsx               layout, navigasi (hash), pemuatan data
   styles.css            semua gaya
-  lib/csv.js            parser CSV
-  lib/data.js           load + JOIN + helper format
+  lib/csv.ts            parser CSV
+  lib/data.ts           load + JOIN + helper format
   components/           Sidebar, ColumnChart, BarList, DataTable, StatusPill
   pages/                Dashboard, Orders, Masters (Customer/Produk/Kota), Schema
 ```
