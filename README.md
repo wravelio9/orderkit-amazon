@@ -1,8 +1,7 @@
 # OrderKit – Dashboard Amazon 3NF
 
 Dashboard web (React + Vite) untuk data penjualan Amazon yang sudah dinormalisasi ke **3NF**.
-Tampilannya mengikuti referensi [CampusKit](https://ricohalim.github.io/campuskit-demo/):
-sidebar putih, kartu bergaris tipis, heading Manrope, dan body DM Sans.
+Tampilannya mengikuti referensi sidebar putih, kartu bergaris tipis, heading Manrope, dan body DM Sans.
 
 > Data berupa sampel 200 baris dari dataset Amazon sintetis. Dashboard ini hanya membaca data
 > (read-only) dan tidak butuh database.
