@@ -54,6 +54,17 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
+  // Pilihan tema disimpan; dibaca lagi oleh script di index.html sebelum render.
+  const toggleTheme = () => {
+    const style = document.documentElement.style;
+    const current = style.colorScheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = current === 'dark' ? 'light' : 'dark';
+    const apply = () => { style.colorScheme = next; };
+    if ('startViewTransition' in document) document.startViewTransition(apply);
+    else apply();
+    localStorage.setItem('theme', next);
+  };
+
   const Page = PAGES[page];
 
   return (
@@ -72,6 +83,9 @@ export default function App() {
             <strong>{labelOf(page)}</strong>
           </div>
           <span className="demo-pill">SAMPEL 200 BARIS · DATA SINTETIS</span>
+          <button type="button" className="btn-ghost" onClick={toggleTheme} aria-label="Ganti tema terang/gelap" title="Ganti tema">
+            ◐
+          </button>
           <button type="button" className="btn-ghost" onClick={refresh} disabled={loading}>
             ↻ Muat ulang
           </button>
@@ -89,7 +103,11 @@ export default function App() {
             </div>
           )}
           {!data && !error && <div className="panel muted">Memuat 4 tabel 3NF…</div>}
-          {data && <Page data={data} onNavigate={navigate} />}
+          {data && (
+            <div key={page} className="page">
+              <Page data={data} onNavigate={navigate} />
+            </div>
+          )}
 
           <footer className="footer">
             Data: sampel 200 baris dari dataset Amazon sintetis, dinormalisasi ke 3NF. Semua angka
